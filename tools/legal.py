@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Generate the legal pages of Corpo Roguelite."""
 import os
-OUT = '/home/user/corpo_roguelite'
+OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REPO = 'https://github.com/MehdiFerronPok/corpo_roguelite'
-CONTACT = f'<a href="{REPO}/issues">{REPO}/issues</a>'
+CONTACT = '<a href="mailto:contact@corporoguelite.fr">contact@corporoguelite.fr</a>'
 UPDATED = '21 décembre 2026'
 
 CSS = """@font-face{font-family:Archivo;font-weight:800;font-display:swap;src:url(fonts/archivo-latin-800-normal.woff2) format('woff2')}
@@ -47,7 +47,7 @@ page('mentions-legales.html', 'Mentions légales', f"""
 <h2>Éditeur du site</h2>
 <p>Corpo Roguelite est un jeu gratuit, édité à titre non professionnel par une personne physique. Conformément à l'article 6, III, 2 de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l'économie numérique, l'éditeur a choisi de ne pas rendre publics son nom et son adresse ; ses éléments d'identification ont été communiqués à l'hébergeur.</p>
 <p>Directeur de la publication : l'éditeur.</p>
-<p>Contact : {CONTACT} (ouvrez un ticket ; un compte GitHub gratuit est nécessaire).</p>
+<p>Contact : {CONTACT}.</p>
 
 <h2>Hébergement</h2>
 <p>GitHub Pages, service de GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis. <a href="https://github.com">github.com</a></p>

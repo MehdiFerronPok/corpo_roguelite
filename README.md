@@ -2,7 +2,7 @@
 
 Roguelike narratif et satirique, gratuit, qui se joue dans une fausse messagerie d'entreprise. Stagiaire chez CorpoKai, gravis les échelons et soumets tout le monde.
 
-**Jouer : https://mehdiferronpok.github.io/corpo_roguelite/**
+**Jouer : https://corporoguelite.fr/**
 
 - Jeu en une seule page (`index.html`), sans serveur, hébergé sur GitHub Pages.
 - Sauvegarde dans le navigateur (localStorage), avec code d'export/import pour changer d'appareil.
