@@ -26,6 +26,9 @@ R('<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800
 faces = ''.join("@font-face{font-family:%s;font-style:normal;font-weight:%d;font-display:swap;src:url(fonts/%s-latin-%d-normal.woff2) format('woff2')}\n" % (f, w, f.lower(), w)
                 for f, ws in (('Archivo', (500, 700, 800)), ('Inter', (400, 500, 600))) for w in ws)
 faces += ".svbox{width:100%;box-sizing:border-box;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--sunk);color:inherit;resize:vertical;margin:6px 0}\n"
+faces += ".stars{display:flex;gap:6px;margin:8px 0 4px}.stars button{font-size:30px;line-height:1;width:44px;height:44px;border:1px solid var(--line2);border-radius:10px;background:var(--panel);color:var(--line2);cursor:pointer;padding:0}.stars button.on{color:#e0a400;border-color:#e0a400}.stars button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}\n"
+faces += "#fbTx{font:14px/1.5 Inter,system-ui,sans-serif}\n"
+faces += ".lnk{background:none;border:0;padding:0;color:var(--brand);text-decoration:underline;cursor:pointer;font:inherit}\n"
 faces += ".svopt{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0 14px}.svopt input{width:18px;height:18px}\n"
 faces += ".sheet a,.status a{color:var(--brand)}.status .lg{margin-left:auto}\n"
 R('<style>\n', '<style>\n' + faces)
@@ -48,13 +51,13 @@ R("const boot=d=>{if(d&&d.S&&d.S.inbox&&'lv' in d.S)S=d.S;else start();render();
   "const boot=d=>{if(d&&d.S&&d.S.inbox&&'lv' in d.S)S=d.S;else{let r=null;try{r=JSON.parse(localStorage.getItem(RUNKEY)||'null')}catch(e){}if(r&&r.inbox&&'lv' in r)S=r;else start()}render();snap()};")
 
 # --- "Sauvegarde & infos" folder
-R("const IC={", "const IC={gear:'<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1\"/>',")
+R("const IC={", "const IC={star:'<path d=\"M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z\"/>',gear:'<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1\"/>',")
 R("${f('sub','Galerie des soumis',Object.keys(meta.subs||{}).length+'','users',1)}</nav>",
-  "${f('sub','Galerie des soumis',Object.keys(meta.subs||{}).length+'','users',1)}${f('opt','Sauvegarde et infos','','gear')}</nav>")
-R("if(S.folder==='sub')return subGal();", "if(S.folder==='sub')return subGal();if(S.folder==='opt')return optPage();")
-R("full=S.folder==='gal'||S.folder==='sub'||", "full=S.folder==='gal'||S.folder==='sub'||S.folder==='opt'||")
+  "${f('sub','Galerie des soumis',Object.keys(meta.subs||{}).length+'','users',1)}${f('avis','Donner ton avis','','star')}${f('opt','Sauvegarde et infos','','gear')}</nav>")
+R("if(S.folder==='sub')return subGal();", "if(S.folder==='sub')return subGal();if(S.folder==='opt')return optPage();if(S.folder==='avis')return avisPage();")
+R("full=S.folder==='gal'||S.folder==='sub'||", "full=S.folder==='gal'||S.folder==='sub'||S.folder==='opt'||S.folder==='avis'||")
 R("document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>folder(b.dataset.f));",
-  "document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>folder(b.dataset.f));bindOpt();")
+  "document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>folder(b.dataset.f));bindOpt();bindAvis();")
 R("function folder(f){", r'''function optPage(){return `<div class="sheet"><h1 class="subj">Sauvegarde et informations</h1>
 <h2 class="sh">Ta sauvegarde</h2><p class="small">Ta progression (fins trouvées, cycles débloqués, galeries, objets de départ et partie en cours) est enregistrée automatiquement dans ce navigateur, sur cet appareil. Rien n'est envoyé sur un serveur. Pour continuer sur un autre appareil ou un autre navigateur, copie ton code de sauvegarde et colle-le là-bas.</p>
 <label class="small" for="svCode">Ton code de sauvegarde</label><textarea id="svCode" class="svbox" rows="4" readonly></textarea>
@@ -83,6 +86,33 @@ R("$('bNew').onclick=()=>{if((meta.cycle||1)>1&&S.scr!=='newgame'){S.prevScr=S.s
 R("<p>Tu as débloqué ${cy} cycles. Tu peux recommencer à n'importe lequel. ",
   "<p>${cy>1?`Tu as débloqué ${cy} cycles. Tu peux recommencer à n'importe lequel.`:'Le cycle 2 se débloque en devenant PDG.'} ")
 R("t:'Quel cycle veux-tu jouer ?'", "t:cy>1?'Quel cycle veux-tu jouer ?':'Recommencer depuis le stage ?'")
+
+# --- discreet rating and feedback ("Donner ton avis" folder)
+MAILTO = 'contact@corporoguelite.fr'
+R("function folder(f){", r"""function avisPage(){const r=(meta.rate&&meta.rate.n)||0,lab=['','Pas pour moi','Bof','Sympa','Très bien','Génial'];
+return `<div class="sheet"><h1 class="subj">Ton avis sur Corpo Roguelite</h1>
+<p class="small">Le jeu est gratuit et fait par une seule personne. Ta note et tes remarques aident à savoir quoi améliorer. Ça prend une minute.</p>
+<h2 class="sh">Ta note</h2><div class="stars" role="radiogroup" aria-label="Note de 1 à 5">${[1,2,3,4,5].map(n=>`<button type="button" role="radio" aria-checked="${n===r}" aria-label="${n} sur 5 : ${lab[n]}" data-rt="${n}" class="${n<=r?'on':''}">★</button>`).join('')}</div>
+<p class="small" id="rtLab">${r?`Ta note : ${r}/5 (${lab[r]}). Tu peux la changer quand tu veux.`:'Touche une étoile.'}</p>
+<h2 class="sh">Une remarque, un bug, une idée ?</h2>
+<label class="small" for="fbTx">Ton message</label><textarea id="fbTx" class="svbox" rows="5" maxlength="1500" placeholder="Ce qui t'a fait rire, ce qui t'a agacé, un mail qui bugue, un perso que tu aimerais voir…"></textarea>
+<div class="row"><button class="go" id="fbGo" type="button">Envoyer par e-mail</button></div>
+<p class="small">Le bouton ouvre ta messagerie avec le message prêt à partir : tu vois tout avant d'envoyer. Si rien ne s'ouvre, écris à <b>${'""" + MAILTO + r"""'}</b> <button class="lnk" id="fbCp" type="button">(copier l'adresse)</button>. Ton adresse e-mail ne sert qu'à te répondre. <a href="confidentialite.html">En savoir plus</a>.</p>
+<div class="row"><button class="go alt" data-f="in" type="button">Retour à la boîte</button></div></div>`}
+function bindAvis(){if(!$('fbGo'))return;const lab=['','Pas pour moi','Bof','Sympa','Très bien','Génial'];
+document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{const n=+b.dataset.rt,old=meta.rate&&meta.rate.n;meta.rate={n,d:new Date().toISOString().slice(0,10)};save();if(n!==old)track('note/'+n,'Note '+n+'/5');
+document.querySelectorAll('[data-rt]').forEach(x=>{const k=+x.dataset.rt;x.classList.toggle('on',k<=n);x.setAttribute('aria-checked',k===n)});$('rtLab').textContent=`Ta note : ${n}/5 (${lab[n]}). Tu peux la changer quand tu veux.`;note('Merci pour ta note !')});
+$('fbGo').onclick=()=>{const t=$('fbTx').value.trim();if(!t){note('Écris d\'abord ton message.');$('fbTx').focus();return}
+const r=meta.rate&&meta.rate.n,info=`\n\n--\nNote : ${r?r+'/5':'non donnée'} · cycle ${S.cyc||1} · échelon ${(S.lv||0)+1} · fins trouvées : ${Object.keys(meta.ends||{}).length}`;
+location.href='mailto:""" + MAILTO + r"""?subject='+encodeURIComponent('Avis sur Corpo Roguelite')+'&body='+encodeURIComponent(t+info);track('retour','Retour envoyé par e-mail')};
+$('fbCp').onclick=()=>{const ok=()=>note('Adresse copiée.');try{navigator.clipboard.writeText('""" + MAILTO + r"""').then(ok,()=>note('""" + MAILTO + r"""'))}catch(e){note('""" + MAILTO + r"""')}}}
+function folder(f){""")
+# a single quiet invitation on end screens, until the player has rated
+R("${unl}${meta.runs===1&&!S.cont?", "${unl}${!(meta.rate&&meta.rate.n)&&!S.cont?'<p class=\"small\">Ça te plaît ? <button class=\"lnk\" data-f=\"avis\" type=\"button\">Note le jeu en un clic</button>.</p>':''}${meta.runs===1&&!S.cont?")
+# the rating page opens from anywhere, end screens included
+R("function reader(){\n", "function reader(){\nif(S.folder==='avis')return avisPage();\n")
+# status bar link
+R('<a href="cgu.html">CGU</a></span>`}', '<a href="cgu.html">CGU</a> · <button class="lnk" data-f="avis" type="button">Donner ton avis</button></span>`}')
 
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))

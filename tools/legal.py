@@ -64,7 +64,7 @@ page('mentions-legales.html', 'Mentions légales', f"""
 """)
 
 page('confidentialite.html', 'Politique de confidentialité', f"""
-<p>En bref : pas de compte, pas de cookie, pas de publicité. Ta sauvegarde reste dans ton navigateur. Nous comptons seulement les visites et quelques étapes de jeu, de façon anonyme, pour savoir si le jeu plaît. Tu peux refuser ce comptage à tout moment dans le jeu.</p>
+<p>En bref : pas de compte, pas de cookie, pas de publicité. Ta sauvegarde reste dans ton navigateur. Nous comptons seulement les visites et quelques étapes de jeu, de façon anonyme, pour savoir si le jeu plaît. Tu peux refuser ce comptage à tout moment dans le jeu. Si tu nous écris pour donner ton avis, nous recevons ton message et ton adresse e-mail, qui ne servent qu'à te répondre.</p>
 
 <h2>Responsable du traitement</h2>
 <p>L'éditeur du site (voir les <a href="mentions-legales.html">mentions légales</a>). Contact : {CONTACT}.</p>
@@ -74,7 +74,7 @@ page('confidentialite.html', 'Politique de confidentialité', f"""
 <p>Tu peux l'effacer à tout moment depuis le dossier « Sauvegarde et infos » du jeu, ou en effaçant les données de site de ton navigateur. Le code de sauvegarde que tu peux copier dans le jeu contient uniquement ta progression ; tu en fais ce que tu veux.</p>
 
 <h2>Statistiques anonymes</h2>
-<p><b>Finalité :</b> mesurer l'audience du jeu (nombre de visites, parties lancées, épreuves réussies, fins atteintes) afin de savoir s'il plaît et de l'améliorer. Ces données ne servent à rien d'autre : pas de publicité, pas de profilage, pas de revente.</p>
+<p><b>Finalité :</b> mesurer l'audience du jeu (nombre de visites, parties lancées, épreuves réussies, fins atteintes, note de 1 à 5 donnée au jeu) afin de savoir s'il plaît et de l'améliorer. Ces données ne servent à rien d'autre : pas de publicité, pas de profilage, pas de revente.</p>
 <p><b>Outil :</b> GoatCounter, un service de statistiques conçu pour respecter la vie privée. Il ne dépose aucun cookie et n'utilise aucun identifiant persistant.</p>
 <p><b>Données traitées :</b> la page ou l'étape de jeu, le site d'où tu viens, le type de navigateur et de système, la taille d'écran et le pays (déduit de l'adresse IP, qui n'est pas conservée). Pour ne pas compter deux fois une même visite, un identifiant temporaire, non réversible, est calculé puis supprimé au bout de quelques heures. L'éditeur n'a accès qu'à des totaux.</p>
 <p><b>Base légale :</b> l'intérêt légitime de l'éditeur à connaître l'audience de son jeu (article 6.1.f du RGPD). Cette mesure est limitée à des statistiques anonymes, conformément aux conditions d'exemption de consentement définies par la CNIL pour les traceurs de mesure d'audience.</p>
@@ -82,11 +82,16 @@ page('confidentialite.html', 'Politique de confidentialité', f"""
 <p><b>Te retirer :</b> décoche « Participer aux statistiques anonymes » dans le dossier « Sauvegarde et infos » du jeu. Ton choix est retenu sur cet appareil.</p>
 <p><b>Destinataire :</b> GoatCounter (<a href="https://www.goatcounter.com/help/privacy">politique de confidentialité de GoatCounter</a>), qui agit pour le compte de l'éditeur.</p>
 
+<h2>Ta note et tes messages</h2>
+<p><b>La note :</b> la note que tu donnes au jeu (de 1 à 5 étoiles) est enregistrée dans ton navigateur et comptée de façon anonyme dans les statistiques ci-dessus, avec les mêmes garanties et la même possibilité de refus. Elle n'est rattachée à aucune identité.</p>
+<p><b>Les messages :</b> le bouton « Envoyer par e-mail » du dossier « Donner ton avis » ouvre ta propre messagerie avec un message prérempli ; rien n'est envoyé tant que tu ne l'envoies pas toi-même. Le message contient ton texte et quelques informations de jeu (ta note, ton cycle, ton échelon, le nombre de fins trouvées). En l'envoyant, tu transmets aussi ton adresse e-mail et ce que tu choisis d'écrire.</p>
+<p><b>Finalité :</b> lire tes remarques pour améliorer le jeu et, si besoin, te répondre. Ton adresse n'est jamais utilisée pour de la prospection ni transmise à quiconque. <b>Base légale :</b> l'intérêt légitime de l'éditeur à recevoir les retours des joueurs et à y répondre (article 6.1.f du RGPD). <b>Durée de conservation :</b> le temps de traiter ta demande, et au plus 3 ans après ton dernier message. <b>Destinataires :</b> l'éditeur seul ; les messages sont hébergés par le service de messagerie d'OVH (OVH SAS, France). Tu peux demander à tout moment l'effacement de tes messages à {CONTACT}.</p>
+
 <h2>Hébergement</h2>
 <p>Le site est hébergé par GitHub Pages (GitHub, Inc., États-Unis). Comme tout hébergeur, GitHub enregistre l'adresse IP des visiteurs dans ses journaux techniques, pour des raisons de sécurité. L'éditeur n'a pas accès à ces journaux. Voir la <a href="https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement">déclaration de confidentialité de GitHub</a>.</p>
 
 <h2>Tes droits</h2>
-<p>Tu disposes d'un droit d'accès, de rectification, d'effacement, d'opposition et de limitation sur les données qui te concernent. L'éditeur ne détenant aucune donnée permettant de t'identifier, ces droits s'exercent pour l'essentiel directement dans le jeu (effacer ta sauvegarde, refuser les statistiques). Pour toute question : {CONTACT}. Tu peux aussi adresser une réclamation à la CNIL (<a href="https://www.cnil.fr">cnil.fr</a>).</p>
+<p>Tu disposes d'un droit d'accès, de rectification, d'effacement, d'opposition et de limitation sur les données qui te concernent. Hors des messages que tu choisis de nous envoyer, l'éditeur ne détient aucune donnée permettant de t'identifier : ces droits s'exercent donc pour l'essentiel directement dans le jeu (effacer ta sauvegarde, refuser les statistiques) ou en nous écrivant pour tes messages. Pour toute question : {CONTACT}. Tu peux aussi adresser une réclamation à la CNIL (<a href="https://www.cnil.fr">cnil.fr</a>).</p>
 """)
 
 page('cgu.html', "Conditions générales d'utilisation", f"""

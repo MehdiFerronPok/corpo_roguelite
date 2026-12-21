@@ -19,6 +19,9 @@
 @font-face{font-family:Inter;font-style:normal;font-weight:500;font-display:swap;src:url(fonts/inter-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:Inter;font-style:normal;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format('woff2')}
 .svbox{width:100%;box-sizing:border-box;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--sunk);color:inherit;resize:vertical;margin:6px 0}
+.stars{display:flex;gap:6px;margin:8px 0 4px}.stars button{font-size:30px;line-height:1;width:44px;height:44px;border:1px solid var(--line2);border-radius:10px;background:var(--panel);color:var(--line2);cursor:pointer;padding:0}.stars button.on{color:#e0a400;border-color:#e0a400}.stars button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+#fbTx{font:14px/1.5 Inter,system-ui,sans-serif}
+.lnk{background:none;border:0;padding:0;color:var(--brand);text-decoration:underline;cursor:pointer;font:inherit}
 .svopt{display:flex;gap:8px;align-items:center;font-size:14px;margin:6px 0 14px}.svopt input{width:18px;height:18px}
 .sheet a,.status a{color:var(--brand)}.status .lg{margin-left:auto}
 :root{color-scheme:light dark;
@@ -2625,9 +2628,26 @@ $('svCopy').onclick=()=>{c.select();const ok=()=>note('Code copié. Colle-le sur
 $('svLoad').onclick=()=>{try{const d=JSON.parse(decodeURIComponent(escape(atob($('svIn').value.replace(/\s+/g,'')))));if(!d||!d.m||!d.m.ends)throw 0;meta=d.m;save();if(d.s&&d.s.inbox&&'lv' in d.s)S=d.s;else start(meta.cycle||1);S.folder='in';S.open=null;render();note('Sauvegarde chargée.')}catch(e){note('Ce code ne fonctionne pas. Vérifie qu\'il est complet.')}};
 let arm=0;$('svDel').onclick=()=>{if(!arm){arm=1;$('svDel').textContent='Confirmer : tout effacer';return}clearTimeout(_st);try{localStorage.removeItem(KEY);localStorage.removeItem(RUNKEY)}catch(e){}location.reload()};
 $('svGc').onchange=e=>{try{if(e.target.checked)localStorage.removeItem('skipgc');else localStorage.setItem('skipgc','t')}catch(x){}note(e.target.checked?'Merci ! Statistiques anonymes activées.':'Statistiques désactivées sur cet appareil.')}}
+function avisPage(){const r=(meta.rate&&meta.rate.n)||0,lab=['','Pas pour moi','Bof','Sympa','Très bien','Génial'];
+return `<div class="sheet"><h1 class="subj">Ton avis sur Corpo Roguelite</h1>
+<p class="small">Le jeu est gratuit et fait par une seule personne. Ta note et tes remarques aident à savoir quoi améliorer. Ça prend une minute.</p>
+<h2 class="sh">Ta note</h2><div class="stars" role="radiogroup" aria-label="Note de 1 à 5">${[1,2,3,4,5].map(n=>`<button type="button" role="radio" aria-checked="${n===r}" aria-label="${n} sur 5 : ${lab[n]}" data-rt="${n}" class="${n<=r?'on':''}">★</button>`).join('')}</div>
+<p class="small" id="rtLab">${r?`Ta note : ${r}/5 (${lab[r]}). Tu peux la changer quand tu veux.`:'Touche une étoile.'}</p>
+<h2 class="sh">Une remarque, un bug, une idée ?</h2>
+<label class="small" for="fbTx">Ton message</label><textarea id="fbTx" class="svbox" rows="5" maxlength="1500" placeholder="Ce qui t'a fait rire, ce qui t'a agacé, un mail qui bugue, un perso que tu aimerais voir…"></textarea>
+<div class="row"><button class="go" id="fbGo" type="button">Envoyer par e-mail</button></div>
+<p class="small">Le bouton ouvre ta messagerie avec le message prêt à partir : tu vois tout avant d'envoyer. Si rien ne s'ouvre, écris à <b>${'contact@corporoguelite.fr'}</b> <button class="lnk" id="fbCp" type="button">(copier l'adresse)</button>. Ton adresse e-mail ne sert qu'à te répondre. <a href="confidentialite.html">En savoir plus</a>.</p>
+<div class="row"><button class="go alt" data-f="in" type="button">Retour à la boîte</button></div></div>`}
+function bindAvis(){if(!$('fbGo'))return;const lab=['','Pas pour moi','Bof','Sympa','Très bien','Génial'];
+document.querySelectorAll('[data-rt]').forEach(b=>b.onclick=()=>{const n=+b.dataset.rt,old=meta.rate&&meta.rate.n;meta.rate={n,d:new Date().toISOString().slice(0,10)};save();if(n!==old)track('note/'+n,'Note '+n+'/5');
+document.querySelectorAll('[data-rt]').forEach(x=>{const k=+x.dataset.rt;x.classList.toggle('on',k<=n);x.setAttribute('aria-checked',k===n)});$('rtLab').textContent=`Ta note : ${n}/5 (${lab[n]}). Tu peux la changer quand tu veux.`;note('Merci pour ta note !')});
+$('fbGo').onclick=()=>{const t=$('fbTx').value.trim();if(!t){note('Écris d\'abord ton message.');$('fbTx').focus();return}
+const r=meta.rate&&meta.rate.n,info=`\n\n--\nNote : ${r?r+'/5':'non donnée'} · cycle ${S.cyc||1} · échelon ${(S.lv||0)+1} · fins trouvées : ${Object.keys(meta.ends||{}).length}`;
+location.href='mailto:contact@corporoguelite.fr?subject='+encodeURIComponent('Avis sur Corpo Roguelite')+'&body='+encodeURIComponent(t+info);track('retour','Retour envoyé par e-mail')};
+$('fbCp').onclick=()=>{const ok=()=>note('Adresse copiée.');try{navigator.clipboard.writeText('contact@corporoguelite.fr').then(ok,()=>note('contact@corporoguelite.fr'))}catch(e){note('contact@corporoguelite.fr')}}}
 function folder(f){S.folder=f;S.open=null;render();snap()}
 
-const IC={gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>',users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6M15.5 5.2a3 3 0 0 1 0 5.6M17 13.3c2.4.7 4 2.9 4 5.7"/>',inbox:'<path d="M3 13l3-8h12l3 8v6H3zM3 13h5l1 2h6l1-2h5"/>',done:'<path d="M4 12l5 5L20 6"/>',trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>',
+const IC={star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>',users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6M15.5 5.2a3 3 0 0 1 0 5.6M17 13.3c2.4.7 4 2.9 4 5.7"/>',inbox:'<path d="M3 13l3-8h12l3 8v6H3zM3 13h5l1 2h6l1-2h5"/>',done:'<path d="M4 12l5 5L20 6"/>',trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>',
 flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',pin:'<path d="M9 4h6l-1 6 4 3H6l4-3zM12 13v8"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
 back:'<path d="M15 5l-7 7 7 7"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',folder:'<path d="M3 7h6l2 2h10v10H3z"/>',reply:'<path d="M10 8L4 13l6 5M4 13h10a6 6 0 0 1 6 6"/>',bot:'<rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01"/>',clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
@@ -2646,7 +2666,7 @@ function side(){
 const nNew=S.inbox.filter(m=>m.st==='new').length,nDone=S.inbox.filter(m=>m.st==='done'||m.st==='missed'||m.st==='auto').length,got=Object.keys(END).filter(k=>meta.ends[k]).length;
 const f=(id,l,c,icn,g)=>`<button class="fd${S.folder===id?' on':''}" data-f="${id}" type="button">${ic(icn)}<span>${l}</span>${c?`<em class="${g?'g':''}">${c}</em>`:''}</button>`;
 const left=Math.max(0,need()-S.done),cy=S.cyc>=2?`Cycle ${S.cyc} · `:'';
-return `<nav class="fds" aria-label="Dossiers">${f('in','Boîte de réception',nNew,'inbox')}${f('done','Traités',nDone,'done',1)}${f('gal','Galerie des fins',got+'/'+Object.keys(END).length,'trophy',1)}${f('sub','Galerie des soumis',Object.keys(meta.subs||{}).length+'','users',1)}${f('opt','Sauvegarde et infos','','gear')}</nav>
+return `<nav class="fds" aria-label="Dossiers">${f('in','Boîte de réception',nNew,'inbox')}${f('done','Traités',nDone,'done',1)}${f('gal','Galerie des fins',got+'/'+Object.keys(END).length,'trophy',1)}${f('sub','Galerie des soumis',Object.keys(meta.subs||{}).length+'','users',1)}${f('avis','Donner ton avis','','star')}${f('opt','Sauvegarde et infos','','gear')}</nav>
 <section class="card wide"><div class="me">${av('toi')}<div><b>${L().t}</b><span>${cy}Échelon ${S.lv+1} sur ${LV().length}${S.mug?' · mug « Meilleur stagiaire du monde » (+5 Respect par échelon)':''}</span></div></div>
 <div class="steps" aria-hidden="true">${LV().map((l,k)=>`<i class="${k<S.lv?'d':k===S.lv?'cur':''}" title="${l.t}"></i>`).join('')}</div>
 ${need()?`<div><div class="gl">Mails traités<em><strong>${Math.min(S.done,need())}/${need()}</strong></em></div><div class="bar"><i style="width:${Math.min(100,S.done/need()*100)}%;background:var(--ink)"></i></div></div><p class="hint">${left?`Encore ${left} mail${left>1?'s':''} avant : ${SIT[L().boss].s.toLowerCase()}.`:'Convocation débloquée.'}</p>`:''}</section>
@@ -2687,6 +2707,7 @@ function head(f,subj,t){const c=C[f];return `<h1 class="subj">${subj}</h1><div c
 function letter(o){return `<div class="letter"><div class="lhd"><span class="mark">C</span><div><b>CorpoKai SA · Ressources humaines</b><span>${o.from||'Courrier interne, ne pas photocopier'}</span></div></div>${o.stamp?`<span class="stamp ${o.sc||''}" aria-hidden="true">${o.stamp}</span>`:''}<div class="lmeta"><span><b>Objet :</b> ${o.obj}</span><span><b>Destinataire :</b> toi</span></div><h2>${o.t}</h2>${o.body}${o.sig?`<div class="sig">${o.sig}</div>`:''}</div>${o.after||''}`}
 
 function reader(){
+if(S.folder==='avis')return avisPage();
 const back=`<button class="back" id="bBack" type="button">${ic('back')}Boîte de réception</button>`;
 if(S.scr==='end'){const e=END[S.end],st={lose:['REFUSÉ',''],secret:['CONFIDENTIEL','sec'],win:['APPROUVÉ','ok'],'':['SOUS RÉSERVE','warn']}[e.c]||['CLASSÉ','warn'];
 const btns=[];if(S.end==='actionnaires')btns.push('<button class="go" data-cy="2" type="button">Se réincarner (cycle 2)</button>');if(S.end==='etat')btns.push('<button class="go" data-cy="3" type="button">Passer au cycle 3 : soumettre l\'État</button>');
@@ -2696,7 +2717,7 @@ btns.push('<button class="go alt" id="bG3" type="button">Galerie des fins</butto
 if(S.cont){btns.splice(0,btns.length,`<button class="go" id="bCont" type="button">Continuer : ${e.cont.l.charAt(0).toLowerCase()+e.cont.l.slice(1)}</button>`,`<button class="go alt" data-cy="${S.cyc}" type="button">Accepter cette fin et recommencer</button>`,'<button class="go alt" id="bG3" type="button">Galerie des fins</button>')}
 const unl=(S.unl||[]).map(k=>`<p class="note">${ic('bell')}<span>Nouvel avantage de départ débloqué : <b>${KIT[k].n}</b> (${KIT[k].t}) Tu pourras le choisir au début d'une prochaine partie.</span></p>`).join('');
 const cbox=S.cont?`<div class="contbox"><b>Ce n'est pas forcément la fin.</b> Cette fin est ajoutée à ta galerie. Tu peux refuser ce destin et poursuivre la partie avec un superbonus : <b>${RP[e.cont.rp].n}</b>. ${RP[e.cont.rp].t}</div>`:'';
-return letter({obj:`${e.k} · échelon atteint : ${L().t}`,t:e.t,body:ill(S.end)+`<p>${e.x}</p>`+cbox,stamp:st[0],sc:st[1],sig:S.cyc===3?'Le Secrétariat':'Sandrine, CHO',after:`<div class="row">${btns.join('')}</div>${unl}${meta.runs===1&&!S.cont?'<p class="note">'+ic('bell')+'<span>Atout permanent débloqué : <b>mug « Meilleur stagiaire du monde »</b>, +5 Respect au début de chaque échelon.</span></p>':''}`})}
+return letter({obj:`${e.k} · échelon atteint : ${L().t}`,t:e.t,body:ill(S.end)+`<p>${e.x}</p>`+cbox,stamp:st[0],sc:st[1],sig:S.cyc===3?'Le Secrétariat':'Sandrine, CHO',after:`<div class="row">${btns.join('')}</div>${unl}${!(meta.rate&&meta.rate.n)&&!S.cont?'<p class="small">Ça te plaît ? <button class="lnk" data-f="avis" type="button">Note le jeu en un clic</button>.</p>':''}${meta.runs===1&&!S.cont?'<p class="note">'+ic('bell')+'<span>Atout permanent débloqué : <b>mug « Meilleur stagiaire du monde »</b>, +5 Respect au début de chaque échelon.</span></p>':''}`})}
 if(S.scr==='newgame'){const cy=meta.cycle||1,lab=['','Cycle 1 · Gravir CorpoKai','Cycle 2 · Le Conseil','Cycle 3 · La voix publique'],dsc=['','Du stage au fauteuil de PDG. Ennemi final : les actionnaires.','Souvenirs, Exposition, dossiers compromettants. Ennemi final : le fisc.','Notoriété, isekai et messie. Ennemi final : l\'État.'];
 return letter({obj:'Nouvelle partie',t:cy>1?'Quel cycle veux-tu jouer ?':'Recommencer depuis le stage ?',body:`<p>${cy>1?`Tu as débloqué ${cy} cycles. Tu peux recommencer à n'importe lequel.`:'Le cycle 2 se débloque en devenant PDG.'} ${S.scr&&S.prevScr==='play'?'La partie en cours sera abandonnée.':''}</p><div class="kits">${[1,2,3].filter(c=>c<=cy).map(c=>`<button class="kit" data-cy="${c}" type="button"><b>${lab[c]}</b><span>${dsc[c]}</span></button>`).join('')}</div>`,sig:'Sandrine, CHO',after:'<div class="row"><button class="go alt" id="bNo" type="button">Annuler</button></div>'})}
 if(S.scr==='kit'){const all=Object.keys(KIT).length,got=kitOn().length;
@@ -2706,7 +2727,7 @@ return `<div class="reinc${c3?' c3':''}"><span class="k">${c3?'Cycle 3 · La voi
 if(S.scr==='promo'){const nx=LV()[S.lv+1],so=soumis();
 const intro=`<p>${so.length?`Tu as soumis ${so.length} collègue${so.length>1?'s':''} à cet étage : ${so.map(k=>C[k].n).join(', ')}. ${[...new Set([...S.allies,...so])].length>MAXT?'Tu as maintenant plus de '+MAXT+' alliés : choisis plus bas les '+MAXT+' dont tu emportes le pouvoir.':'Leurs services te suivent.'}`:'Tu pars sans allié soumis. Courage.'} Tes compteurs se remettent en partie à zéro : nouveau poste, personne ne te respecte encore, mais tu as pris quelques jours de vacances.</p>`;
 return letter({obj:'Promotion',t:`Tu deviens ${nx.t.toLowerCase()}`,body:(S.contNote?`<p class="contbox">${S.contNote}</p>`:'')+intro,stamp:'PROMU',sc:'ok',sig:S.cyc===3?'Le Secrétariat':'Sandrine, CHO',after:`${teamPick()}${nx.subs.length?`<div class="sheet"><h2 class="sh">Tes nouveaux collègues</h2><div class="intro">${drawSubs(S.lv+1).map(k=>`<div class="p">${av(k)}<div><b>${C[k].n}</b><span>${C[k].r}</span></div></div>`).join('')}</div></div>`:''}<div class="row"><button class="go" id="bPr" type="button"${S.pick&&S.pick.length<MAXT&&[...new Set([...S.allies,...soumis()])].length>MAXT?' disabled':''}>${S.pick&&S.pick.length<MAXT&&[...new Set([...S.allies,...soumis()])].length>MAXT?'Choisis encore '+(MAXT-S.pick.length)+' allié'+(MAXT-S.pick.length>1?'s':''):'Prendre ton nouveau poste'}</button></div>`})}
-if(S.folder==='sub')return subGal();if(S.folder==='opt')return optPage();
+if(S.folder==='sub')return subGal();if(S.folder==='opt')return optPage();if(S.folder==='avis')return avisPage();
 if(S.folder==='gal'){const ids=Object.keys(END),got=ids.filter(k=>meta.ends[k]).length;
 return `<div class="sheet"><h1 class="subj">Galerie des fins</h1><p class="small">${got} fin${got>1?'s':''} trouvée${got>1?'s':''} sur ${ids.length}. Les fins secrètes ont des conditions cachées. Certaines n'existent qu'aux cycles 2 et 3.</p><div class="gal">${ids.map(k=>{const e=END[k],h=meta.ends[k];return `<div class="e ${e.c}${h?'':' lock'}">${h?ill(k,1):''}<span>${e.k}${h&&e.cont?' · peut continuer':''}</span><b>${h?e.t:'???'}</b></div>`}).join('')}</div><div class="row"><button class="go" data-f="in" type="button">Retour à la boîte</button></div></div>`}
 const m=mail(S.open);
@@ -2743,18 +2764,18 @@ const a=$('app');if(a&&a.dataset)a.dataset.cyc=String(S.cyc||1);
 const nm=S.cyc===3?['CorpoKai Mail','Édition Rayonnement · ta voix porte au-delà','C']:S.cyc===2?['CorpoKai Mail','Édition Conseil d\'administration','C']:['CorpoKai Mail','Intranet collaboratif','C'];
 if($('appName'))$('appName').textContent=nm[0];if($('appSub'))$('appSub').textContent=nm[1];if($('mark'))$('mark').textContent=nm[2];
 if($('who'))$('who').innerHTML=`<span class="av">${av('toi')}</span><span><b>Toi</b>${L().t}</span>`;
-if($('status'))$('status').innerHTML=`<span><i class="dot"></i>Connecté</span><span>${S.cyc>=2?'Cycle '+S.cyc+' · ':''}Échelon ${S.lv+1}/${LV().length} · ${S.inbox.filter(m=>m.st==='new').length} non lu${S.inbox.filter(m=>m.st==='new').length>1?'s':''}</span><span>${addr('toi')}</span><span>Sauvegarde automatique</span><span class="lg"><a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="cgu.html">CGU</a></span>`}
+if($('status'))$('status').innerHTML=`<span><i class="dot"></i>Connecté</span><span>${S.cyc>=2?'Cycle '+S.cyc+' · ':''}Échelon ${S.lv+1}/${LV().length} · ${S.inbox.filter(m=>m.st==='new').length} non lu${S.inbox.filter(m=>m.st==='new').length>1?'s':''}</span><span>${addr('toi')}</span><span>Sauvegarde automatique</span><span class="lg"><a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="cgu.html">CGU</a> · <button class="lnk" data-f="avis" type="button">Donner ton avis</button></span>`}
 
 function render(){
 saveRun();
 chrome();
 $('side').innerHTML=side();
-const ml=$('main'),full=S.folder==='gal'||S.folder==='sub'||S.folder==='opt'||S.scr==='newgame'||S.scr==='end'||S.scr==='promo'||S.scr==='reinc'||S.scr==='kit';
+const ml=$('main'),full=S.folder==='gal'||S.folder==='sub'||S.folder==='opt'||S.folder==='avis'||S.scr==='newgame'||S.scr==='end'||S.scr==='promo'||S.scr==='reinc'||S.scr==='kit';
 ml.className='mail'+(S.open||full?' has':'')+(full?' wide':'');const ap=$('app');if(ap&&ap.dataset)ap.dataset.view=(S.open||full)?'read':'list';
 ml.innerHTML=`<section class="list" aria-label="Liste des mails">${list()}</section><article class="read" id="read">${reader()}</article>`;
 $('read').querySelectorAll('.c').forEach(b=>b.onclick=()=>choose(/^[a-z]$/.test(b.dataset.i)?b.dataset.i:+b.dataset.i));
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>openMail(b.dataset.m));
-document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>folder(b.dataset.f));bindOpt();
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>folder(b.dataset.f));bindOpt();bindAvis();
 document.querySelectorAll('[data-flt]').forEach(b=>b.onclick=()=>{S.flt=b.dataset.flt;render();snap()});
 document.querySelectorAll('[data-cy]').forEach(b=>b.onclick=()=>start(+b.dataset.cy));
 document.querySelectorAll('[data-front]').forEach(b=>b.onclick=()=>promote(b.dataset.front));
