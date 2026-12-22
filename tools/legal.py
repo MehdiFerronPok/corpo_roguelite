@@ -70,8 +70,8 @@ page('confidentialite.html', 'Politique de confidentialité', f"""
 <p>L'éditeur du site (voir les <a href="mentions-legales.html">mentions légales</a>). Contact : {CONTACT}.</p>
 
 <h2>Ta sauvegarde</h2>
-<p>Ta progression (partie en cours, fins trouvées, cycles débloqués, galeries, objets de départ) est enregistrée dans le stockage local de ton navigateur (« localStorage »), sur ton appareil. Elle n'est jamais envoyée à l'éditeur ni à un serveur. Ce stockage est strictement nécessaire au service que tu demandes (sauvegarder ta partie) ; il ne nécessite donc pas de consentement (article 82 de la loi Informatique et Libertés).</p>
-<p>Tu peux l'effacer à tout moment depuis le dossier « Sauvegarde et infos » du jeu, ou en effaçant les données de site de ton navigateur. Le code de sauvegarde que tu peux copier dans le jeu contient uniquement ta progression ; tu en fais ce que tu veux.</p>
+<p>Ta progression (partie en cours, fins trouvées, cycles débloqués, galeries, objets de départ) est enregistrée dans le stockage local de ton navigateur (« localStorage », avec une copie de secours dans « IndexedDB »), sur ton appareil. Elle n'est jamais envoyée à l'éditeur ni à un serveur. Ce stockage est strictement nécessaire au service que tu demandes (sauvegarder ta partie) ; il ne nécessite donc pas de consentement (article 82 de la loi Informatique et Libertés).</p>
+<p>Tu peux l'effacer à tout moment depuis le dossier « Sauvegarde et infos » du jeu, ou en effaçant les données de site de ton navigateur. Le code et le fichier de sauvegarde que tu peux copier ou télécharger dans le jeu contiennent uniquement ta progression ; ils restent chez toi et tu en fais ce que tu veux.</p>
 
 <h2>Statistiques anonymes</h2>
 <p><b>Finalité :</b> mesurer l'audience du jeu (nombre de visites, parties lancées, épreuves réussies, fins atteintes, note de 1 à 5 donnée au jeu) afin de savoir s'il plaît et de l'améliorer. Ces données ne servent à rien d'autre : pas de publicité, pas de profilage, pas de revente.</p>
@@ -105,7 +105,7 @@ page('cgu.html', "Conditions générales d'utilisation", f"""
 <p>Corpo Roguelite est une satire humoristique, absurde et volontairement caricaturale du monde de l'entreprise. La « soumission » du jeu est un ressort comique. Le jeu évoque avec humour des situations de bureau, la politique, les médias, l'alcool en afterwork ou des figures religieuses parodiées. Il est recommandé à partir de 12 ans. Tous les personnages, entreprises et institutions du jeu sont fictifs.</p>
 
 <h2>4. Sauvegarde</h2>
-<p>Ta progression est enregistrée dans ton navigateur, sur ton appareil. Elle peut être perdue si tu effaces les données de ton navigateur, utilises la navigation privée ou changes d'appareil. Pour la conserver ou la transférer, utilise le code de sauvegarde du dossier « Sauvegarde et infos ». L'éditeur ne peut pas récupérer une sauvegarde perdue.</p>
+<p>Ta progression est enregistrée dans ton navigateur, sur ton appareil. Elle peut être perdue si tu effaces les données de ton navigateur, utilises la navigation privée ou changes d'appareil. Pour la conserver ou la transférer, utilise le code ou le fichier de sauvegarde du dossier « Sauvegarde et infos ». L'éditeur ne peut pas récupérer une sauvegarde perdue.</p>
 
 <h2>5. Propriété intellectuelle</h2>
 <p>Le jeu, ses textes, ses personnages, ses illustrations et son code appartiennent à l'éditeur. Tu peux jouer, faire des captures d'écran et des vidéos, et partager le lien du jeu. Toute autre reproduction ou réutilisation nécessite l'accord de l'éditeur.</p>
